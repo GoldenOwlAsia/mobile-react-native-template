@@ -23,7 +23,7 @@ Template for a React Native app on **0.84.x** with TypeScript, navigation, persi
    cp .env.sample .env
    ```
 
-   The Babel config loads `.env` via [`react-native-dotenv`](https://github.com/goatandsheep/react-native-dotenv) using the `@env` module. A sample variable `API_URL` is listed in `.env.sample`. Use it in React Query fetchers, for example `fetch(\`${API_URL}/users\`)`(add a small`\*.d.ts`for`@env` if TypeScript complains).
+   The Babel config loads `.env` via [`react-native-dotenv`](https://github.com/goatandsheep/react-native-dotenv) using the `@env` module. A sample variable `API_URL` is listed in `.env.sample`. Use it in React Query fetchers, for example `fetch(\`${API_URL}/users\`)` (add a small `*.d.ts` for `@env` if TypeScript complains).
 
 3. **iOS — CocoaPods**
 
@@ -64,6 +64,7 @@ yarn ios
 - **Theming** — tokens in `src/theme/` (colors, spacing, typography, borders).
 - **UI primitives** — `Button`, `Input`, `Text`, `SafeAreaView` under `src/components/` (with example tests).
 - **Data fetching** — TanStack React Query (`@tanstack/react-query`) with `src/services/queryClient.ts`. `src/services/posts/` + `Home` show a minimal `useQuery` flow (`keys`, `api`, `queries`). `App.tsx` wraps the tree in `QueryClientProvider` and ties query focus to `AppState` on native.
+- **Push notifications** — Firebase Cloud Messaging via `@react-native-firebase/messaging`, with a typed handler registry in `src/services/notifications/`. Permission prompts, foreground/background/cold-start routing, and navigation helpers are wired in `Application.tsx` and `index.js`.
 
 Native gesture handling is set up via `gesture-handler.js` / `gesture-handler.native.js` and imported from `App.tsx`.
 
@@ -74,7 +75,7 @@ src/
   components/     # Reusable UI
   navigators/     # Navigation containers / stacks
   screens/        # Screen components (e.g. Home, SignIn)
-  services/       # API services
+  services/       # API domains, React Query hooks, notifications
   stores/         # Zustand stores + MMKV storage adapter
   theme/          # Design tokens
   translations/   # i18n setup and locale files
@@ -110,6 +111,131 @@ App.tsx           # Root: SafeAreaProvider, hydration, navigator
 3. **Locales** — Add namespaces or languages under `src/translations/resources/` and register them in `src/translations/index.ts`.
 4. **Auth / gating** — The stack switches between `SignIn` and `Home` based on `useUserStore`’s `isLoggedIn`; replace or extend this flow as needed.
 5. **APIs with React Query** — Follow `src/services/posts/`: query keys in `keys.ts`, fetchers in `api.ts`, hooks in `queries.ts` (and `mutations.ts` when you write data). Copy that folder per domain; import from `@/services/<domain>`.
+6. **Push notifications** — Replace the bundled Firebase config with your own project files, then add handlers for each `data.type` your backend sends (see [Push notifications](#push-notifications) below).
+
+## Push notifications
+
+The template ships with Firebase Cloud Messaging (FCM) and a small handler registry. All notification entry points — foreground, background tap, cold start, and headless background data — flow through the same handlers in `src/services/notifications/handlers/`.
+
+### Firebase setup
+
+Before sending test messages, point the app at your Firebase project:
+
+1. Create a project in the [Firebase console](https://console.firebase.google.com/) and add iOS and Android apps with the same bundle ID / package name as this repo (or run `yarn rename-app` first, then register the new IDs).
+2. Download **`GoogleService-Info.plist`** → place it at `ios/GoogleService-Info.plist`.
+3. Download **`google-services.json`** → place it at `android/app/google-services.json`.
+4. Enable **Cloud Messaging** in Firebase and upload your APNs key (iOS) if you test on a physical device.
+5. Reinstall native deps after replacing config files:
+
+   ```sh
+   yarn pod-install   # iOS
+   cd android && ./gradlew clean && cd ..
+   ```
+
+Native wiring already included: iOS background mode `remote-notification`, push entitlements (`ios/myapp/myapp.entitlements`), and the background handler registered in `index.js`.
+
+### How messages are routed
+
+FCM payloads should include a `data.type` field. The app normalizes `data` and `notification` into a flat `NotificationPayload` (see `parseNotificationPayload` in `src/services/notifications/parsePayload.ts`).
+
+Example payload:
+
+```json
+{
+  "notification": { "title": "Order shipped", "body": "Your order is on the way." },
+  "data": { "type": "order_update", "orderId": "123" }
+}
+```
+
+| Entry point | When it runs | `context.source` |
+| ----------- | ------------ | ---------------- |
+| `onMessage` | App is open | `foreground` |
+| `onNotificationOpenedApp` | User taps a tray notification while app is backgrounded | `background` |
+| `getInitialNotification` | User taps a notification to launch a killed app | `quit` |
+| `setBackgroundMessageHandler` | Data-only message while app is backgrounded or killed (no tap) | `background` |
+
+Handlers receive `(payload, message, context)`. Use `context.source` when foreground behavior should differ (e.g. show a banner instead of navigating).
+
+### Add your own handler (step by step)
+
+**1. Choose a `data.type` value**
+
+Agree on a string with your backend, e.g. `order_update`. Every handler is keyed on that value.
+
+**2. Register the handler in `customHandlers.ts`**
+
+Open `src/services/notifications/handlers/customHandlers.ts` and call `registerNotificationHandler`:
+
+```typescript
+import { registerNotificationHandler } from '../handleNotification';
+import { navigateFromNotification } from '../navigateFromNotification';
+
+registerNotificationHandler('order_update', (payload, _message, context) => {
+  if (context.source === 'foreground') {
+    // App is open — prefer in-app UI (toast/banner) over navigation.
+    return;
+  }
+
+  navigateFromNotification('Home');
+});
+```
+
+Import side effects only — do not call these from React components. The file is loaded automatically via `src/services/notifications/handlers/index.ts`.
+
+**3. Navigate to a screen (optional)**
+
+Use `navigateFromNotification` from `@/services/notifications`. The screen must exist on `ApplicationStackParamList` in `src/types/navigation.d.ts` and be registered in `Application.tsx`:
+
+```typescript
+navigateFromNotification('Profile', { userId: payload.userId! });
+```
+
+For cold-start notifications, navigation is queued until `NavigationContainer` is ready — no extra work needed.
+
+**4. Add foreground UI (optional)**
+
+When the app is open, the system tray is suppressed. To show a toast or banner, pass `onForegroundMessage` in `Application.tsx`:
+
+```typescript
+useNotificationHandlers({
+  onForegroundMessage: payload => {
+    // e.g. show payload.title / payload.body in your UI layer
+  },
+});
+```
+
+Keep navigation and business logic in `customHandlers.ts`; use `onForegroundMessage` only for presentation.
+
+**5. Handle unknown types (optional)**
+
+Replace the dev logger in `src/services/notifications/handlers/defaultHandlers.ts` with shared fallback behavior (e.g. open a generic inbox screen). It runs when no handler matches `payload.type`.
+
+**6. Test**
+
+Send a test message from the Firebase console or your backend. In development, unknown types are logged by the default handler. Confirm behavior for:
+
+- App in foreground (handler + optional `onForegroundMessage`)
+- App in background, then tap notification
+- App killed, then tap notification
+
+### File reference
+
+```text
+src/services/notifications/
+  handlers/
+    customHandlers.ts    # ← add type-specific handlers here
+    defaultHandlers.ts   # catch-all for unknown types
+    index.ts             # loads handler modules
+  handleNotification.ts  # registry + dispatch
+  navigateFromNotification.ts
+  parsePayload.ts
+  useNotificationHandlers.ts   # FCM listeners (used in Application.tsx)
+  backgroundHandler.ts         # headless handler (registered in index.js)
+  requestPermission.ts
+  types.ts
+src/navigators/navigationRef.ts
+index.js                         # registerBackgroundMessageHandler()
+```
 
 ## Testing and quality
 
