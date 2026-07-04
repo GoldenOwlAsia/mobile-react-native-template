@@ -1,0 +1,72 @@
+# frozen_string_literal: true
+
+default_platform(:android)
+
+platform :android do
+  OUTPUT_DIR = File.expand_path("../build/outputs/fastlane", __dir__)
+
+  before_all do
+    FileUtils.mkdir_p(OUTPUT_DIR)
+  end
+
+  desc "Build a release APK"
+  lane :build_apk do
+    gradle(
+      task: "assemble",
+      build_type: "Release",
+      project_dir: "..",
+      properties: android_signing_properties
+    )
+
+    copy_artifacts(
+      artifacts: ["../app/build/outputs/apk/release/app-release.apk"],
+      target_path: OUTPUT_DIR
+    )
+
+    UI.success("APK written to #{OUTPUT_DIR}/app-release.apk")
+  end
+
+  desc "Build a release AAB (Android App Bundle) for Play Store"
+  lane :build_aab do
+    gradle(
+      task: "bundle",
+      build_type: "Release",
+      project_dir: "..",
+      properties: android_signing_properties
+    )
+
+    copy_artifacts(
+      artifacts: ["../app/build/outputs/bundle/release/app-release.aab"],
+      target_path: OUTPUT_DIR
+    )
+
+    UI.success("AAB written to #{OUTPUT_DIR}/app-release.aab")
+  end
+
+  desc "Build a debug APK"
+  lane :build_debug_apk do
+    gradle(
+      task: "assemble",
+      build_type: "Debug",
+      project_dir: ".."
+    )
+
+    copy_artifacts(
+      artifacts: ["../app/build/outputs/apk/debug/app-debug.apk"],
+      target_path: OUTPUT_DIR
+    )
+
+    UI.success("Debug APK written to #{OUTPUT_DIR}/app-debug.apk")
+  end
+end
+
+def android_signing_properties
+  return {} unless ENV["MYAPP_UPLOAD_STORE_FILE"]
+
+  {
+    "MYAPP_UPLOAD_STORE_FILE" => ENV["MYAPP_UPLOAD_STORE_FILE"],
+    "MYAPP_UPLOAD_STORE_PASSWORD" => ENV["MYAPP_UPLOAD_STORE_PASSWORD"],
+    "MYAPP_UPLOAD_KEY_ALIAS" => ENV["MYAPP_UPLOAD_KEY_ALIAS"],
+    "MYAPP_UPLOAD_KEY_PASSWORD" => ENV["MYAPP_UPLOAD_KEY_PASSWORD"]
+  }
+end

@@ -1,0 +1,6 @@
+app_identifier("com.myapp")
+
+# Uncomment and set for App Store Connect uploads:
+# apple_id("your@email.com")
+# itc_team_id("123456789")
+# team_id("ABCDE12345")
