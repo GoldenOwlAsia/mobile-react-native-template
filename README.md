@@ -65,6 +65,7 @@ yarn ios
 - **UI primitives** — `Button`, `Input`, `Text`, `SafeAreaView` under `src/components/` (with example tests).
 - **Data fetching** — TanStack React Query (`@tanstack/react-query`) with `src/services/queryClient.ts`. `src/services/posts/` + `Home` show a minimal `useQuery` flow (`keys`, `api`, `queries`). `App.tsx` wraps the tree in `QueryClientProvider` and ties query focus to `AppState` on native.
 - **Push notifications** — Firebase Cloud Messaging via `@react-native-firebase/messaging`, with a typed handler registry in `src/services/notifications/`. Permission prompts, foreground/background/cold-start routing, and navigation helpers are wired in `Application.tsx` and `index.js`.
+- **Force update** — Firebase Remote Config flag that shows a blocking alert when a new app version is required. Wired via `useForceUpdateAlert()` in `App.tsx` (see [Force update](#force-update) below).
 
 Native gesture handling is set up via `gesture-handler.js` / `gesture-handler.native.js` and imported from `App.tsx`.
 
@@ -112,6 +113,7 @@ App.tsx           # Root: SafeAreaProvider, hydration, navigator
 4. **Auth / gating** — The stack switches between `SignIn` and `Home` based on `useUserStore`’s `isLoggedIn`; replace or extend this flow as needed.
 5. **APIs with React Query** — Follow `src/services/posts/`: query keys in `keys.ts`, fetchers in `api.ts`, hooks in `queries.ts` (and `mutations.ts` when you write data). Copy that folder per domain; import from `@/services/<domain>`.
 6. **Push notifications** — Replace the bundled Firebase config with your own project files, then add handlers for each `data.type` your backend sends (see [Push notifications](#push-notifications) below).
+7. **Force update** — Enable the Remote Config parameter in Firebase when you need to block outdated clients (see [Force update](#force-update) below).
 
 ## Push notifications
 
@@ -236,6 +238,75 @@ src/services/notifications/
 src/navigators/navigationRef.ts
 index.js                         # registerBackgroundMessageHandler()
 ```
+
+## Force update
+
+The template can prompt users to update when their installed build is no longer supported. The check runs once on app launch via `useForceUpdateAlert()` in `App.tsx`. It reads a boolean from **Firebase Remote Config** and shows a non-dismissible native alert when the flag is `true`.
+
+If Remote Config is unavailable (network error, misconfiguration), the app **fails open** — users can continue without seeing the alert.
+
+### Firebase setup
+
+Force update uses the same Firebase project as push notifications (`@react-native-firebase/app`). Complete the steps in [Firebase setup](#firebase-setup) under Push notifications if you have not already.
+
+Then enable Remote Config in the [Firebase console](https://console.firebase.google.com/):
+
+1. Open your project → **Remote Config**.
+2. Add a parameter:
+   - **Parameter key:** `should_show_force_update_alert`
+   - **Data type:** Boolean
+   - **Default value:** `false` (matches the in-app default in `src/services/forceUpdate/constants.ts`)
+3. **Publish** changes when you want them to take effect.
+
+Set the parameter to `true` when you need to block old app versions (e.g. after a breaking release). Set it back to `false` once enough users have updated.
+
+Fetch interval: in development the app fetches on every launch (`minimumFetchIntervalMillis: 0`); in production fetches are throttled to once per hour.
+
+### Customize the update action
+
+The alert button label comes from i18n (`forceUpdate.button`). The `onPress` handler in `src/services/forceUpdate/useForceUpdateAlert.ts` is a placeholder — wire it to open your store listing with `Linking.openURL`:
+
+```typescript
+import { Linking, Platform } from 'react-native';
+
+// Inside the alert button onPress:
+const storeUrl = Platform.select({
+  ios: 'https://apps.apple.com/app/idYOUR_APP_ID',
+  android: 'https://play.google.com/store/apps/details?id=YOUR_PACKAGE_NAME',
+});
+if (storeUrl) {
+  Linking.openURL(storeUrl);
+}
+```
+
+Replace the URLs with your App Store ID and Android package name.
+
+### Customize copy
+
+Strings live in the `forceUpdate` i18n namespace:
+
+- `src/translations/resources/en/forceUpdate.json`
+- `src/translations/resources/vi/forceUpdate.json`
+
+Keys: `title`, `message`, `button`. Add or edit locales the same way as other namespaces (see **Locales** under [Customizing this template](#customizing-this-template)).
+
+### File reference
+
+```text
+src/services/forceUpdate/
+  constants.ts                        # Remote Config key + defaults
+  fetchShouldShowForceUpdateAlert.ts  # fetch, activate, read boolean
+  useForceUpdateAlert.ts              # hook — alert UI + button handler
+  index.ts                            # public barrel
+App.tsx                               # calls useForceUpdateAlert()
+```
+
+### Test locally
+
+1. In Firebase Remote Config, set `should_show_force_update_alert` to `true` and publish.
+2. Run the app on a device or simulator (Remote Config requires a configured Firebase project).
+3. Relaunch the app — the alert should appear after fetch completes.
+4. Set the flag back to `false` when done testing.
 
 ## Testing and quality
 
