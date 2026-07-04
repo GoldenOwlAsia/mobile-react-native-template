@@ -1,0 +1,47 @@
+# frozen_string_literal: true
+
+default_platform(:ios)
+
+SCHEME = "myapp"
+WORKSPACE = "myapp.xcworkspace"
+OUTPUT_DIR = File.expand_path("../build/fastlane", __dir__)
+
+platform :ios do
+  before_all do
+    FileUtils.mkdir_p(OUTPUT_DIR)
+    cocoapods(clean_install: false)
+  end
+
+  desc "Build a release IPA"
+  lane :build_ipa do |options|
+    export_method = options[:export_method] || "app-store"
+
+    build_app(
+      workspace: WORKSPACE,
+      scheme: SCHEME,
+      configuration: "Release",
+      export_method: export_method,
+      output_directory: OUTPUT_DIR,
+      output_name: "#{SCHEME}.ipa",
+      clean: true,
+      include_bitcode: false
+    )
+
+    UI.success("IPA written to #{OUTPUT_DIR}/#{SCHEME}.ipa")
+  end
+
+  desc "Build an ad-hoc IPA for device testing"
+  lane :build_ad_hoc do
+    build_ipa(export_method: "ad-hoc")
+  end
+
+  desc "Build an enterprise IPA"
+  lane :build_enterprise do
+    build_ipa(export_method: "enterprise")
+  end
+
+  desc "Build a development IPA"
+  lane :build_development do
+    build_ipa(export_method: "development")
+  end
+end

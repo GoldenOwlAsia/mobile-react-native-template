@@ -10,7 +10,12 @@
     "start": "react-native start",
     "test": "jest",
     "pod-install": "npx pod-install",
-    "rename-app": "node scripts/rename-app.mjs"
+    "rename-app": "node scripts/rename-app.mjs",
+    "fastlane:android:apk": "cd android && bundle exec fastlane build_apk",
+    "fastlane:android:aab": "cd android && bundle exec fastlane build_aab",
+    "fastlane:android:debug": "cd android && bundle exec fastlane build_debug_apk",
+    "fastlane:ios": "cd ios && bundle exec fastlane build_ipa",
+    "fastlane:ios:adhoc": "cd ios && bundle exec fastlane build_ad_hoc"
   },
   "dependencies": {
     "@react-native-firebase/app": "^25.1.0",

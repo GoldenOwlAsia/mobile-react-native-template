@@ -35,6 +35,16 @@ Template for a React Native app on **0.84.x** with TypeScript, navigation, persi
 
    Or use `bundle install` and `bundle exec pod install` under `ios/` if you rely on the Gemfile there.
 
+4. **Ruby gems (Fastlane + CocoaPods)**
+
+   From the project root:
+
+   ```sh
+   bundle install
+   ```
+
+   Fastlane and CocoaPods are declared in the root `Gemfile`. Run builds with `bundle exec fastlane` (or the `yarn fastlane:*` scripts below) so versions stay pinned.
+
 ## Running the app
 
 ```sh
@@ -45,15 +55,20 @@ yarn ios
 
 ## Scripts
 
-| Script             | Purpose                                |
-| ------------------ | -------------------------------------- |
-| `yarn start`       | Start Metro                            |
-| `yarn android`     | Run on Android                         |
-| `yarn ios`         | Run on iOS                             |
-| `yarn pod-install` | Install iOS pods via `npx pod-install` |
-| `yarn test`        | Run Jest                               |
-| `yarn lint`        | Run ESLint                             |
-| `yarn rename-app`  | Interactive app rename (see below)     |
+| Script                      | Purpose                                |
+| --------------------------- | -------------------------------------- |
+| `yarn start`                | Start Metro                            |
+| `yarn android`              | Run on Android                         |
+| `yarn ios`                  | Run on iOS                             |
+| `yarn pod-install`          | Install iOS pods via `npx pod-install` |
+| `yarn fastlane:android:apk` | Build a release APK (see [Fastlane](#building-release-artifacts-fastlane)) |
+| `yarn fastlane:android:aab` | Build a release AAB for Play Store     |
+| `yarn fastlane:android:debug` | Build a debug APK                    |
+| `yarn fastlane:ios`         | Build a release IPA (App Store)        |
+| `yarn fastlane:ios:adhoc`   | Build an ad-hoc IPA for device testing |
+| `yarn test`                 | Run Jest                               |
+| `yarn lint`                 | Run ESLint                             |
+| `yarn rename-app`           | Interactive app rename (see below)     |
 
 ## What’s included
 
@@ -66,6 +81,7 @@ yarn ios
 - **Data fetching** — TanStack React Query (`@tanstack/react-query`) with `src/services/queryClient.ts`. `src/services/posts/` + `Home` show a minimal `useQuery` flow (`keys`, `api`, `queries`). `App.tsx` wraps the tree in `QueryClientProvider` and ties query focus to `AppState` on native.
 - **Push notifications** — Firebase Cloud Messaging via `@react-native-firebase/messaging`, with a typed handler registry in `src/services/notifications/`. Permission prompts, foreground/background/cold-start routing, and navigation helpers are wired in `Application.tsx` and `index.js`.
 - **Force update** — Firebase Remote Config flag that shows a blocking alert when a new app version is required. Wired via `useForceUpdateAlert()` in `App.tsx` (see [Force update](#force-update) below).
+- **Fastlane** — Android APK/AAB and iOS IPA build lanes (see [Building release artifacts](#building-release-artifacts-fastlane)).
 
 Native gesture handling is set up via `gesture-handler.js` / `gesture-handler.native.js` and imported from `App.tsx`.
 
@@ -307,6 +323,144 @@ App.tsx                               # calls useForceUpdateAlert()
 2. Run the app on a device or simulator (Remote Config requires a configured Firebase project).
 3. Relaunch the app — the alert should appear after fetch completes.
 4. Set the flag back to `false` when done testing.
+
+## Building release artifacts (Fastlane)
+
+[Fastlane](https://docs.fastlane.tools/) automates native release builds. Lanes live under `android/fastlane/` and `ios/fastlane/`.
+
+### Android
+
+| Command | Output |
+| ------- | ------ |
+| `yarn fastlane:android:apk` | Release APK → `android/build/outputs/fastlane/app-release.apk` |
+| `yarn fastlane:android:aab` | Release AAB → `android/build/outputs/fastlane/app-release.aab` |
+| `yarn fastlane:android:debug` | Debug APK → `android/build/outputs/fastlane/app-debug.apk` |
+
+You can also run lanes directly:
+
+```sh
+cd android && bundle exec fastlane build_apk
+cd android && bundle exec fastlane build_aab
+```
+
+#### Release signing
+
+Release builds need a production keystore. Fastlane reads four **environment variables** and passes them to Gradle:
+
+| Variable | Description |
+| -------- | ----------- |
+| `MYAPP_UPLOAD_STORE_FILE` | Path to the keystore file, relative to `android/` (e.g. `app/release.keystore`) |
+| `MYAPP_UPLOAD_STORE_PASSWORD` | Keystore password |
+| `MYAPP_UPLOAD_KEY_ALIAS` | Key alias |
+| `MYAPP_UPLOAD_KEY_PASSWORD` | Key password |
+
+Place the keystore at `android/app/release.keystore` (or another path under `android/`). Keystore files are gitignored.
+
+**Production-signed build:**
+
+```sh
+export MYAPP_UPLOAD_STORE_FILE=app/release.keystore
+export MYAPP_UPLOAD_STORE_PASSWORD=your-store-password
+export MYAPP_UPLOAD_KEY_ALIAS=your-key-alias
+export MYAPP_UPLOAD_KEY_PASSWORD=your-key-password
+
+yarn fastlane:android:aab
+```
+
+Or inline:
+
+```sh
+MYAPP_UPLOAD_STORE_FILE=app/release.keystore \
+MYAPP_UPLOAD_STORE_PASSWORD=your-store-password \
+MYAPP_UPLOAD_KEY_ALIAS=your-key-alias \
+MYAPP_UPLOAD_KEY_PASSWORD=your-key-password \
+yarn fastlane:android:apk
+```
+
+**Without env vars**, release builds still succeed but are signed with the debug keystore (fine for local testing, not for store upload).
+
+To avoid exporting every time locally, put the exports in a gitignored file (e.g. `android/.env.signing`) and run:
+
+```sh
+source android/.env.signing && yarn fastlane:android:aab
+```
+
+#### Gradle without Fastlane
+
+Gradle builds work from the command line too:
+
+```sh
+cd android
+./gradlew assembleRelease   # APK
+./gradlew bundleRelease     # AAB
+```
+
+Gradle does not read shell env vars on its own. For production signing without Fastlane, pass `-P` flags:
+
+```sh
+./gradlew assembleRelease \
+  -PMYAPP_UPLOAD_STORE_FILE=app/release.keystore \
+  -PMYAPP_UPLOAD_STORE_PASSWORD=your-store-password \
+  -PMYAPP_UPLOAD_KEY_ALIAS=your-key-alias \
+  -PMYAPP_UPLOAD_KEY_PASSWORD=your-key-password
+```
+
+### iOS
+
+| Command | Purpose |
+| ------- | ------- |
+| `yarn fastlane:ios` | Release IPA (App Store export) → `ios/build/fastlane/myapp.ipa` |
+| `yarn fastlane:ios:adhoc` | Ad-hoc IPA for registered devices |
+
+CocoaPods runs automatically before each iOS lane.
+
+Configure code signing in Xcode first (team, provisioning profiles, certificates). For App Store Connect uploads later, fill in `ios/fastlane/Appfile` (`apple_id`, `team_id`, etc.).
+
+Other lanes (run from `ios/`):
+
+```sh
+bundle exec fastlane build_development   # development IPA
+```
+
+### CI/CD (Android signing)
+
+In CI, store the four signing values (and the keystore as base64) as platform secrets. Before the build step:
+
+1. Decode the keystore to `android/app/release.keystore`
+2. Set the `MYAPP_UPLOAD_*` env vars on the job
+3. Run `yarn fastlane:android:aab` (or `apk`)
+
+Example (GitHub Actions):
+
+```yaml
+- name: Decode keystore
+  run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/release.keystore
+
+- name: Build AAB
+  env:
+    MYAPP_UPLOAD_STORE_FILE: app/release.keystore
+    MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+    MYAPP_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    MYAPP_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+  run: yarn fastlane:android:aab
+```
+
+Fastlane reads the env vars and injects them into Gradle — no extra Fastlane secret store is required.
+
+### File reference
+
+```text
+android/
+  fastlane/
+    Fastfile          # build_apk, build_aab, build_debug_apk
+    Appfile           # package name (com.myapp)
+  app/build.gradle    # release signing config (MYAPP_UPLOAD_* properties)
+ios/
+  fastlane/
+    Fastfile          # build_ipa, build_ad_hoc, build_development, …
+    Appfile           # bundle identifier (com.myapp)
+Gemfile               # fastlane + cocoapods
+```
 
 ## Testing and quality
 
