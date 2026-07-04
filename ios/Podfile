@@ -40,5 +40,15 @@ target 'myapp' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Required for RNFB pods with `use_frameworks! :linkage => :static`.
+    installer.pods_project.targets.each do |target|
+      next unless target.name.start_with?('RNFB')
+
+      target.build_configurations.each do |build_config|
+        build_config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+        build_config.build_settings['DEFINES_MODULE'] = 'NO'
+      end
+    end
   end
 end
