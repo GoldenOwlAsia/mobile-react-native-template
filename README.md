@@ -23,7 +23,7 @@ Template for a React Native app on **0.84.x** with TypeScript, navigation, persi
    cp .env.sample .env
    ```
 
-   The Babel config loads `.env` via [`react-native-dotenv`](https://github.com/goatandsheep/react-native-dotenv) using the `@env` module. A sample variable `API_URL` is listed in `.env.sample`. Use it in React Query fetchers, for example `fetch(\`${API_URL}/users\`)` (add a small `*.d.ts` for `@env` if TypeScript complains).
+   The Babel config loads `.env` via [`react-native-dotenv`](https://github.com/goatandsheep/react-native-dotenv) using the `@env` module. A sample variable `API_URL` is listed in `.env.sample`. Use it in React Query fetchers, for example `fetch(\`${API_URL}/users\`)`(add a small`*.d.ts`for`@env` if TypeScript complains).
 
 3. **iOS — CocoaPods**
 
@@ -55,20 +55,20 @@ yarn ios
 
 ## Scripts
 
-| Script                      | Purpose                                |
-| --------------------------- | -------------------------------------- |
-| `yarn start`                | Start Metro                            |
-| `yarn android`              | Run on Android                         |
-| `yarn ios`                  | Run on iOS                             |
-| `yarn pod-install`          | Install iOS pods via `npx pod-install` |
-| `yarn fastlane:android:apk` | Build a release APK (see [Fastlane](#building-release-artifacts-fastlane)) |
-| `yarn fastlane:android:aab` | Build a release AAB for Play Store     |
-| `yarn fastlane:android:debug` | Build a debug APK                    |
-| `yarn fastlane:ios`         | Build a release IPA (App Store)        |
-| `yarn fastlane:ios:adhoc`   | Build an ad-hoc IPA for device testing |
-| `yarn test`                 | Run Jest                               |
-| `yarn lint`                 | Run ESLint                             |
-| `yarn rename-app`           | Interactive app rename (see below)     |
+| Script                        | Purpose                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `yarn start`                  | Start Metro                                                                |
+| `yarn android`                | Run on Android                                                             |
+| `yarn ios`                    | Run on iOS                                                                 |
+| `yarn pod-install`            | Install iOS pods via `npx pod-install`                                     |
+| `yarn fastlane:android:apk`   | Build a release APK (see [Fastlane](#building-release-artifacts-fastlane)) |
+| `yarn fastlane:android:aab`   | Build a release AAB for Play Store                                         |
+| `yarn fastlane:android:debug` | Build a debug APK                                                          |
+| `yarn fastlane:ios`           | Build a release IPA (App Store)                                            |
+| `yarn fastlane:ios:adhoc`     | Build an ad-hoc IPA for device testing                                     |
+| `yarn test`                   | Run Jest                                                                   |
+| `yarn lint`                   | Run ESLint                                                                 |
+| `yarn rename-app`             | Interactive app rename (see below)                                         |
 
 ## What’s included
 
@@ -124,6 +124,7 @@ App.tsx           # Root: SafeAreaProvider, hydration, navigator
    ```
 
    Optionally delete `ios/build` and `android/app/build` if they exist.
+
 2. **Navigation** — Add screens to `src/screens/`, export them from `src/screens/index.ts`, register routes in `Application.tsx`, and extend `ApplicationStackParamList` in `src/types/navigation.d.ts`.
 3. **Locales** — Add namespaces or languages under `src/translations/resources/` and register them in `src/translations/index.ts`.
 4. **Auth / gating** — The stack switches between `SignIn` and `Home` based on `useUserStore`’s `isLoggedIn`; replace or extend this flow as needed.
@@ -160,17 +161,20 @@ Example payload:
 
 ```json
 {
-  "notification": { "title": "Order shipped", "body": "Your order is on the way." },
+  "notification": {
+    "title": "Order shipped",
+    "body": "Your order is on the way."
+  },
   "data": { "type": "order_update", "orderId": "123" }
 }
 ```
 
-| Entry point | When it runs | `context.source` |
-| ----------- | ------------ | ---------------- |
-| `onMessage` | App is open | `foreground` |
-| `onNotificationOpenedApp` | User taps a tray notification while app is backgrounded | `background` |
-| `getInitialNotification` | User taps a notification to launch a killed app | `quit` |
-| `setBackgroundMessageHandler` | Data-only message while app is backgrounded or killed (no tap) | `background` |
+| Entry point                   | When it runs                                                   | `context.source` |
+| ----------------------------- | -------------------------------------------------------------- | ---------------- |
+| `onMessage`                   | App is open                                                    | `foreground`     |
+| `onNotificationOpenedApp`     | User taps a tray notification while app is backgrounded        | `background`     |
+| `getInitialNotification`      | User taps a notification to launch a killed app                | `quit`           |
+| `setBackgroundMessageHandler` | Data-only message while app is backgrounded or killed (no tap) | `background`     |
 
 Handlers receive `(payload, message, context)`. Use `context.source` when foreground behavior should differ (e.g. show a banner instead of navigating).
 
@@ -330,11 +334,11 @@ App.tsx                               # calls useForceUpdateAlert()
 
 ### Android
 
-| Command | Output |
-| ------- | ------ |
-| `yarn fastlane:android:apk` | Release APK → `android/build/outputs/fastlane/app-release.apk` |
-| `yarn fastlane:android:aab` | Release AAB → `android/build/outputs/fastlane/app-release.aab` |
-| `yarn fastlane:android:debug` | Debug APK → `android/build/outputs/fastlane/app-debug.apk` |
+| Command                       | Output                                                         |
+| ----------------------------- | -------------------------------------------------------------- |
+| `yarn fastlane:android:apk`   | Release APK → `android/build/outputs/fastlane/app-release.apk` |
+| `yarn fastlane:android:aab`   | Release AAB → `android/build/outputs/fastlane/app-release.aab` |
+| `yarn fastlane:android:debug` | Debug APK → `android/build/outputs/fastlane/app-debug.apk`     |
 
 You can also run lanes directly:
 
@@ -347,12 +351,12 @@ cd android && bundle exec fastlane build_aab
 
 Release builds need a production keystore. Fastlane reads four **environment variables** and passes them to Gradle:
 
-| Variable | Description |
-| -------- | ----------- |
-| `MYAPP_UPLOAD_STORE_FILE` | Path to the keystore file, relative to `android/` (e.g. `app/release.keystore`) |
-| `MYAPP_UPLOAD_STORE_PASSWORD` | Keystore password |
-| `MYAPP_UPLOAD_KEY_ALIAS` | Key alias |
-| `MYAPP_UPLOAD_KEY_PASSWORD` | Key password |
+| Variable                      | Description                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------- |
+| `MYAPP_UPLOAD_STORE_FILE`     | Path to the keystore file, relative to `android/` (e.g. `app/release.keystore`) |
+| `MYAPP_UPLOAD_STORE_PASSWORD` | Keystore password                                                               |
+| `MYAPP_UPLOAD_KEY_ALIAS`      | Key alias                                                                       |
+| `MYAPP_UPLOAD_KEY_PASSWORD`   | Key password                                                                    |
 
 Place the keystore at `android/app/release.keystore` (or another path under `android/`). Keystore files are gitignored.
 
@@ -407,10 +411,10 @@ Gradle does not read shell env vars on its own. For production signing without F
 
 ### iOS
 
-| Command | Purpose |
-| ------- | ------- |
-| `yarn fastlane:ios` | Release IPA (App Store export) → `ios/build/fastlane/myapp.ipa` |
-| `yarn fastlane:ios:adhoc` | Ad-hoc IPA for registered devices |
+| Command                   | Purpose                                                         |
+| ------------------------- | --------------------------------------------------------------- |
+| `yarn fastlane:ios`       | Release IPA (App Store export) → `ios/build/fastlane/myapp.ipa` |
+| `yarn fastlane:ios:adhoc` | Ad-hoc IPA for registered devices                               |
 
 CocoaPods runs automatically before each iOS lane.
 
@@ -466,6 +470,28 @@ Gemfile               # fastlane + cocoapods
 
 - **Jest** — Config in `jest.config.js`; setup in `jest.setup.js`. Test files use the `*.test.ts(x)` pattern.
 - **ESLint** — Extends React Native and Airbnb-related rules; run `npm run lint`.
+
+## Cursor rules
+
+Project rules for Cursor live under [`.cursor/rules/`](.cursor/rules/). They encode this template’s conventions so the AI follows the same patterns when editing matching files.
+
+| Rule                   | Applies when                       | What it covers                                                                |
+| ---------------------- | ---------------------------------- | ----------------------------------------------------------------------------- |
+| **project-structure**  | Always                             | Folder layout under `src/`, `@/` path alias, and barrel exports (`index.ts`). |
+| **components**         | `src/components/**`                | UI component folder layout, theme usage, and co-located tests.                |
+| **screens**            | `src/screens/**`                   | Screen folder layout, imports, and registering screens with navigation.       |
+| **theme-and-styling**  | `src/**/*.tsx`                     | Using design tokens from `@/theme` and `StyleSheet` conventions.              |
+| **navigation**         | Navigators + `navigation.d.ts`     | Typed routes, auth gating, and stack registration.                            |
+| **services-and-state** | `src/services/**`, `src/stores/**` | React Query domain layout (keys/api/hooks) and Zustand + MMKV stores.         |
+| **i18n**               | Translations + i18n types          | Locale files, namespaces, typed keys, and `useTranslation`.                   |
+
+## Cursor skills
+
+Agent skills for Cursor live under [`.cursor/skills/`](.cursor/skills/). They guide the AI when you ask for matching work in this repo.
+
+| Skill                      | Path                                                                               | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **upgrading-react-native** | [`.cursor/skills/upgrading-react-native/`](.cursor/skills/upgrading-react-native/) | Walks through a React Native version upgrade: applies [rn-diff-purge](https://github.com/react-native-community/rn-diff-purge) / Upgrade Helper template diffs, updates `package.json` dependencies, migrates native iOS and Android config, resolves CocoaPods and Gradle changes, and handles breaking API updates (including Expo SDK when relevant). Use when bumping RN (e.g. `0.x` → `0.y`) or aligning React / third-party packages after an upgrade. |
 
 ## Troubleshooting
 
