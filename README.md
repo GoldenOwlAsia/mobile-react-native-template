@@ -471,27 +471,36 @@ Gemfile               # fastlane + cocoapods
 - **Jest** — Config in `jest.config.js`; setup in `jest.setup.js`. Test files use the `*.test.ts(x)` pattern.
 - **ESLint** — Extends React Native and Airbnb-related rules; run `npm run lint`.
 
-## Cursor rules
+## AI agent rules and skills
 
-Project rules for Cursor live under [`.cursor/rules/`](.cursor/rules/). They encode this template’s conventions so the AI follows the same patterns when editing matching files.
+This repo's conventions work with **Claude Code, Codex, Gemini (Antigravity), Cline and Cursor**. There is one source of truth for each part, and every tool reads from it.
 
-| Rule                   | Applies when                       | What it covers                                                                |
+| What  | Source of truth                      | How each tool reads it                                                                                                                                                            |
+| ----- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rules | [`AGENTS.md`](AGENTS.md)             | Codex, Antigravity, Cline and Cursor read it directly. Claude Code reads it through [`CLAUDE.md`](CLAUDE.md) (`@AGENTS.md`). Gemini CLI reads it through [`.gemini/settings.json`](.gemini/settings.json). |
+| Skills | [`.agents/skills/`](.agents/skills/) | Codex, Antigravity and Cursor read it directly. Claude Code and Cline read it through the `.claude/skills` symlink.                                                                 |
+
+To change a convention, edit `AGENTS.md`. To add a skill, put a `<name>/SKILL.md` folder in `.agents/skills/`. Don't add tool-specific rule files (`.cursor/rules/`, `.clinerules/`, `.claude/rules/`), or the tools will drift apart.
+
+### Rules in AGENTS.md
+
+| Section                | Applies to                         | What it covers                                                                |
 | ---------------------- | ---------------------------------- | ----------------------------------------------------------------------------- |
-| **project-structure**  | Always                             | Folder layout under `src/`, `@/` path alias, and barrel exports (`index.ts`). |
-| **components**         | `src/components/**`                | UI component folder layout, theme usage, and co-located tests.                |
-| **screens**            | `src/screens/**`                   | Screen folder layout, imports, and registering screens with navigation.       |
-| **theme-and-styling**  | `src/**/*.tsx`                     | Using design tokens from `@/theme` and `StyleSheet` conventions.              |
-| **navigation**         | Navigators + `navigation.d.ts`     | Typed routes, auth gating, and stack registration.                            |
-| **services-and-state** | `src/services/**`, `src/stores/**` | React Query domain layout (keys/api/hooks) and Zustand + MMKV stores.         |
+| **Project structure**  | Everything                         | Folder layout under `src/`, `@/` path alias, and barrel exports (`index.ts`). |
+| **Components**         | `src/components/**`                | UI component folder layout, theme usage, and co-located tests.                |
+| **Screens**            | `src/screens/**`                   | Screen folder layout, imports, and registering screens with navigation.       |
+| **Theme and styling**  | `src/**/*.tsx`                     | Using design tokens from `@/theme` and `StyleSheet` conventions.              |
+| **Navigation**         | Navigators + `navigation.d.ts`     | Typed routes, auth gating, and stack registration.                            |
+| **Services and state** | `src/services/**`, `src/stores/**` | React Query domain layout (keys/api/hooks) and Zustand + MMKV stores.         |
 | **i18n**               | Translations + i18n types          | Locale files, namespaces, typed keys, and `useTranslation`.                   |
 
-## Cursor skills
-
-Agent skills for Cursor live under [`.cursor/skills/`](.cursor/skills/). They guide the AI when you ask for matching work in this repo.
+### Skills
 
 | Skill                      | Path                                                                               | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **upgrading-react-native** | [`.cursor/skills/upgrading-react-native/`](.cursor/skills/upgrading-react-native/) | Walks through a React Native version upgrade: applies [rn-diff-purge](https://github.com/react-native-community/rn-diff-purge) / Upgrade Helper template diffs, updates `package.json` dependencies, migrates native iOS and Android config, resolves CocoaPods and Gradle changes, and handles breaking API updates (including Expo SDK when relevant). Use when bumping RN (e.g. `0.x` → `0.y`) or aligning React / third-party packages after an upgrade. |
+| **upgrading-react-native** | [`.agents/skills/upgrading-react-native/`](.agents/skills/upgrading-react-native/) | Walks through a React Native version upgrade: applies [rn-diff-purge](https://github.com/react-native-community/rn-diff-purge) / Upgrade Helper template diffs, updates `package.json` dependencies, migrates native iOS and Android config, resolves CocoaPods and Gradle changes, and handles breaking API updates (including Expo SDK when relevant). Use when bumping RN (e.g. `0.x` → `0.y`) or aligning React / third-party packages after an upgrade. |
+
+On Windows, run `git config --global core.symlinks true` (with Developer Mode enabled) before cloning. Otherwise `.claude/skills` checks out as a plain text file instead of a link.
 
 ## Troubleshooting
 
