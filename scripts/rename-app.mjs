@@ -219,7 +219,7 @@ function updateIosProjectFiles(current, next) {
     );
   });
 
-  replaceInFile(path.join(appFolder, 'AppDelegate.swift'), (content) =>
+  replaceInFile(path.join(appFolder, 'SceneDelegate.swift'), (content) =>
     content.replace(/withModuleName:\s*"[^"]+"/, `withModuleName: "${newAppName}"`),
   );
 
