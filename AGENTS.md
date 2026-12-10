@@ -354,7 +354,7 @@ Pass the namespace array matching the JSON file name. Switch languages via `i18n
 ### Rules
 
 - `fallbackLng` is `'en'` — add English keys first.
-- Use `compatibilityJSON: 'v4'` (already configured); do not change without reason.
+- Plural keys use the i18next v4 JSON format (`key_one`, `key_other`) — the only format since i18next 27.
 - Do not edit generated types in `i18next.d.ts` beyond the existing `resources: typeof en` pattern.
 
 ## Skills
