@@ -4,7 +4,7 @@
 - Type: chore
 - Scope: shared
 - Repo: .
-- Branch: chore/onboarding-cleanup
+- Branch: config/agent-workflow
 - Base: config/agent-workflow
 - Owner: Maven
 - Created: 2026-12-29
