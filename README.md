@@ -1,11 +1,11 @@
 # Golden Owl React Native app template
 
-Template for a React Native app on **0.84.x** with TypeScript, navigation, persisted state, i18n, and a small UI layer. Use it as a base: rename the app, adjust env and API code, then build your product.
+Template for a React Native app on **0.88.x** with TypeScript, navigation, persisted state, i18n, and a small UI layer. Use it as a base: rename the app, adjust env and API code, then build your product.
 
 ## Prerequisites
 
 - [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment) (Xcode, Android SDK, etc.)
-- **Node.js** `>= 22.11.0` (see `package.json` `engines`)
+- **Node.js** `^22.13.0 || ^24.3.0 || >= 26.0.0` (see `package.json` `engines`)
 
 ## First-time setup
 

@@ -1,3 +1,8 @@
 {
-  "helloUser": "Xin chào, {{name}}"
+  "helloUser": "Xin chào, {{name}}",
+  "changeLanguage": "Đổi ngôn ngữ: {{language}}",
+  "querySampleTitle": "Ví dụ React Query",
+  "requestFailed": "Yêu cầu thất bại",
+  "noTitle": "Không có tiêu đề",
+  "logout": "Đăng xuất"
 }

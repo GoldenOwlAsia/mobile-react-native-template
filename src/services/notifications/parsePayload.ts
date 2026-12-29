@@ -9,13 +9,13 @@ export function parseNotificationPayload(
   const data = message.data ?? {};
   const normalized: Record<string, string> = {};
 
-  for (const [key, value] of Object.entries(data)) {
+  Object.entries(data).forEach(([key, value]) => {
     if (typeof value === 'string') {
       normalized[key] = value;
     } else if (value != null) {
       normalized[key] = JSON.stringify(value);
     }
-  }
+  });
 
   return {
     ...normalized,
