@@ -14,3 +14,4 @@
 {"agent": "claude", "by": "Maven", "card": "T4", "data": {}, "event": "card.accepted", "msg": "3 passed; self-reviewed, same session wrote the code", "plan": "20261229-fix-lint-baseline-readme-versions-and-sa", "ts": "2026-12-29T15:25:24+07:00", "v": 1}
 {"agent": null, "by": "Maven", "card": null, "data": {}, "event": "note", "msg": "Owner decision: work lands directly on config/agent-workflow instead of chore/onboarding-cleanup", "plan": "20261229-fix-lint-baseline-readme-versions-and-sa", "ts": "2026-12-29T15:26:48+07:00", "v": 1}
 {"agent": null, "by": "Maven", "card": null, "data": {"sha256": "b4679fedccbd"}, "event": "plan.approved", "msg": "", "plan": "20261229-fix-lint-baseline-readme-versions-and-sa", "ts": "2026-12-29T15:31:20+07:00", "v": 1}
+{"agent": null, "by": "Maven", "card": null, "data": {}, "event": "plan.closed", "msg": "", "plan": "20261229-fix-lint-baseline-readme-versions-and-sa", "ts": "2026-12-29T15:37:43+07:00", "v": 1}
