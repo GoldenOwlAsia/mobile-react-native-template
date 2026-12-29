@@ -1,0 +1,14 @@
+{
+  "plan": "20261229-fix-lint-baseline-readme-versions-and-sa",
+  "sha256": "59f6c34af962dbec83922f89dd67794e57c7217cfbaa74df42664f062403cd11",
+  "approved_by": "Maven",
+  "approved_at": "2026-12-29T15:23:29+07:00",
+  "cards": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "branch": "chore/onboarding-cleanup",
+  "note": ""
+}

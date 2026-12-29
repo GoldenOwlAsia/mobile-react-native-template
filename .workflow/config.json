@@ -2,7 +2,7 @@
   "project": "mobile-react-native-template",
   "trunk": "main",
   "mode": "legacy",
-  "flow": "strict",
+  "flow": "standard",
   "tracking": "shared",
   "agents": [
     "claude",
