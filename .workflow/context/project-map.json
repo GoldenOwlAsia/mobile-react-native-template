@@ -1,0 +1,190 @@
+{
+  "scanned_at": "2026-12-29T14:28:56+07:00",
+  "root": "mobile-react-native-template",
+  "git": {
+    "branch": "config/add-ai-workflow",
+    "trunk": "origin/main",
+    "first_commit": "2023-03-21",
+    "last_commit": "2026-12-10",
+    "commits": "39",
+    "contributors": 4,
+    "dirty": 0,
+    "submodules": false,
+    "worktrees": 0
+  },
+  "files": 144,
+  "source_files": 66,
+  "top_extensions": [
+    [
+      ".ts",
+      45
+    ],
+    [
+      ".json",
+      13
+    ],
+    [
+      "",
+      12
+    ],
+    [
+      ".md",
+      11
+    ],
+    [
+      ".tsx",
+      11
+    ],
+    [
+      ".png",
+      10
+    ],
+    [
+      ".js",
+      9
+    ],
+    [
+      ".xml",
+      4
+    ],
+    [
+      ".lock",
+      3
+    ],
+    [
+      ".gradle",
+      3
+    ]
+  ],
+  "manifests": [
+    {
+      "path": "Gemfile",
+      "kind": "ruby",
+      "runtime": "ruby >= 2.6.10",
+      "key_deps": {},
+      "dep_count": 10,
+      "scripts": []
+    },
+    {
+      "path": "android/app/build.gradle",
+      "kind": "jvm/gradle",
+      "runtime": "",
+      "key_deps": {},
+      "dep_count": 0,
+      "scripts": []
+    },
+    {
+      "path": "android/build.gradle",
+      "kind": "jvm/gradle",
+      "runtime": "",
+      "key_deps": {},
+      "dep_count": 0,
+      "scripts": []
+    },
+    {
+      "path": "ios/Podfile",
+      "kind": "ios/cocoapods",
+      "runtime": "",
+      "key_deps": {},
+      "dep_count": 0,
+      "scripts": []
+    },
+    {
+      "path": "package.json",
+      "kind": "node",
+      "runtime": "node ^22.13.0 || ^24.3.0 || >= 26.0.0",
+      "key_deps": {
+        "react": "19.3.0",
+        "react-native": "0.88.2",
+        "@testing-library/react-native": "^14.1.1",
+        "@types/jest": "^30.0.0",
+        "@types/react": "^19.3.3",
+        "jest": "^30.5.2",
+        "typescript": "^6.0.3"
+      },
+      "dep_count": 52,
+      "scripts": [
+        "android",
+        "fastlane:android:aab",
+        "fastlane:android:apk",
+        "fastlane:android:debug",
+        "fastlane:ios",
+        "fastlane:ios:adhoc",
+        "ios",
+        "ios:pod-install",
+        "lint",
+        "pod-install",
+        "rename-app",
+        "start",
+        "test"
+      ]
+    }
+  ],
+  "version_files": {
+    ".tool-versions": "nodejs 24.22.1"
+  },
+  "tests": {
+    "test dir": 1,
+    "js test": 2
+  },
+  "test_files": 3,
+  "ci": [],
+  "agent_files": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".claude",
+    ".gemini",
+    ".agents"
+  ],
+  "generated": [],
+  "big_files": [],
+  "migrations": [],
+  "secret_files_tracked": 1,
+  "risks": [
+    "very few tests (3 test files for 66 source files)",
+    "secret-looking files are tracked in git: android/app/debug.keystore — rotate and remove (do not open them)",
+    "several stacks in one repo: ios/cocoapods, jvm/gradle, node, ruby"
+  ],
+  "risk_level": "low",
+  "suggested_gates": [
+    {
+      "name": "test",
+      "cmd": "npm run test",
+      "scope": "full",
+      "safe": false,
+      "why": "package.json script: jest"
+    },
+    {
+      "name": "lint",
+      "cmd": "npm run lint",
+      "scope": "full",
+      "safe": false,
+      "why": "package.json script: eslint ."
+    }
+  ],
+  "docs": [
+    {
+      "kind": "readme",
+      "path": "README.md",
+      "detail": "513 lines"
+    },
+    {
+      "kind": "env example",
+      "path": ".env.sample",
+      "detail": "1 lines"
+    }
+  ],
+  "rule_sources": [
+    {
+      "path": "AGENTS.md",
+      "section": "StyleSheet rules",
+      "line": 154
+    },
+    {
+      "path": "AGENTS.md",
+      "section": "Rules",
+      "line": 354
+    }
+  ],
+  "suggested_protected_paths": []
+}

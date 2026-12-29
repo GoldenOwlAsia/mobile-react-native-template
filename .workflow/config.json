@@ -1,0 +1,64 @@
+{
+  "project": "mobile-react-native-template",
+  "trunk": "main",
+  "mode": "legacy",
+  "flow": "strict",
+  "tracking": "shared",
+  "agents": [
+    "claude",
+    "gemini"
+  ],
+  "language": "vi",
+  "enforce": {
+    "secrets": true,
+    "stack_lock": true,
+    "plan_gate": true,
+    "card_scope": true
+  },
+  "skills": [
+    "onboard",
+    "triage",
+    "plan",
+    "execute",
+    "card",
+    "review",
+    "ask"
+  ],
+  "profile": "full",
+  "version": 1,
+  "gates": [],
+  "forbid": [],
+  "protected_paths": [],
+  "routing": {
+    "S": {
+      "agent": "any",
+      "model": "",
+      "effort": "low"
+    },
+    "M": {
+      "agent": "any",
+      "model": "",
+      "effort": "medium"
+    },
+    "L": {
+      "agent": "any",
+      "model": "",
+      "effort": "high"
+    },
+    "XL": {
+      "agent": "any",
+      "model": "",
+      "effort": "high"
+    }
+  },
+  "budget": {
+    "brief_chars": 24000,
+    "card_tokens": {
+      "S": 150000,
+      "M": 400000,
+      "L": 1000000,
+      "XL": 2500000
+    }
+  },
+  "lanes": []
+}
