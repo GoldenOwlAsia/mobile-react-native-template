@@ -26,9 +26,50 @@
   ],
   "profile": "full",
   "version": 1,
-  "gates": [],
-  "forbid": [],
-  "protected_paths": [],
+  "gates": [
+    {
+      "name": "test",
+      "cmd": "yarn test --no-watchman",
+      "scope": "full",
+      "safe": true
+    },
+    {
+      "name": "lint",
+      "cmd": "yarn lint",
+      "scope": "full",
+      "safe": true
+    },
+    {
+      "name": "typecheck",
+      "cmd": "yarn tsc --noEmit",
+      "scope": "full",
+      "safe": true
+    },
+    {
+      "name": "test-related",
+      "cmd": "yarn jest --no-watchman --passWithNoTests --findRelatedTests {files}",
+      "scope": "file",
+      "safe": true
+    },
+    {
+      "name": "lint-files",
+      "cmd": "yarn eslint --no-warn-ignored {files}",
+      "scope": "file",
+      "safe": true
+    }
+  ],
+  "forbid": [
+    "\\b(yarn|npm run|npx|bundle exec)\\s+(run\\s+)?fastlane\\b",
+    "\\b(yarn|npm run)\\s+(run\\s+)?rename-app\\b|\\bnode\\s+\\S*rename-app\\.mjs",
+    "\\bgradlew\\s+[^;&|]*(assemble|bundle|publish)Release"
+  ],
+  "protected_paths": [
+    "node_modules/**",
+    "ios/Pods/**",
+    "vendor/bundle/**",
+    "android/app/google-services.json",
+    "ios/GoogleService-Info.plist"
+  ],
   "routing": {
     "S": {
       "agent": "any",

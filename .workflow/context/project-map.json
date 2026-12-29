@@ -1,18 +1,18 @@
 {
-  "scanned_at": "2026-12-29T14:28:56+07:00",
+  "scanned_at": "2026-12-29T15:01:56+07:00",
   "root": "mobile-react-native-template",
   "git": {
-    "branch": "config/add-ai-workflow",
+    "branch": "config/agent-workflow",
     "trunk": "origin/main",
     "first_commit": "2023-03-21",
-    "last_commit": "2026-12-10",
-    "commits": "39",
+    "last_commit": "2026-12-29",
+    "commits": "40",
     "contributors": 4,
     "dirty": 0,
     "submodules": false,
     "worktrees": 0
   },
-  "files": 144,
+  "files": 194,
   "source_files": 66,
   "top_extensions": [
     [
@@ -20,16 +20,16 @@
       45
     ],
     [
+      ".md",
+      20
+    ],
+    [
       ".json",
-      13
+      14
     ],
     [
       "",
-      12
-    ],
-    [
-      ".md",
-      11
+      13
     ],
     [
       ".tsx",
@@ -132,6 +132,7 @@
   "agent_files": [
     "AGENTS.md",
     "CLAUDE.md",
+    "GEMINI.md",
     ".claude",
     ".gemini",
     ".agents"

@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-29T15:17:55+07:00",
+  "commit": "f7a042c",
+  "results": [
+    {
+      "name": "test",
+      "cmd": "yarn test --no-watchman",
+      "exit": 0,
+      "seconds": 2.7,
+      "summary": "3 passed, 0 failed",
+      "tail": "yarn run v1.22.22\n$ jest --no-watchman\nDone in 2.52s.\nwarning ../../../../package.json: No license field\n(node:92132) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)\n\nTest Suites: 3 passed, 3 total\nTests:       3 passed, 3 total\nSnapshots:   0 total\nTime:        0.911 s, estimated 8 s\nRan all test suites.\n"
+    },
+    {
+      "name": "lint",
+      "cmd": "yarn lint",
+      "exit": 1,
+      "seconds": 6.9,
+      "summary": "",
+      "tail": "yarn run v1.22.22\n$ eslint .\n\n/Users/gomac/Documents/git_sources/mobile-templates/mobile-react-native-template/src/services/notifications/handlers/defaultHandlers.ts\n  12:5  error  Unexpected console statement. Only these console methods are allowed: error  no-console\n\n/Users/gomac/Documents/git_sources/mobile-templates/mobile-react-native-template/src/services/notifications/parsePayload.ts\n  12:3  error  iterators/generators require regenerator-runtime, which is too heavyweight for this guide to allow them. Separately, loops should be avoided in favor of array iterations  no-restricted-syntax\n\n✖ 2 problems (2 errors, 0 warnings)\n\ninfo Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command.\nwarning ../../../../package.json: No license field\nerror Command failed with exit code 1.\n"
+    },
+    {
+      "name": "typecheck",
+      "cmd": "yarn tsc --noEmit",
+      "exit": 0,
+      "seconds": 1.3,
+      "summary": "",
+      "tail": "yarn run v1.22.22\n$ /Users/gomac/Documents/git_sources/mobile-templates/mobile-react-native-template/node_modules/.bin/tsc --noEmit\nDone in 1.22s.\nwarning ../../../../package.json: No license field\n"
+    }
+  ],
+  "skipped": [
+    {
+      "name": "test-related",
+      "why": "file-scoped gate — runs per card, not in the baseline"
+    },
+    {
+      "name": "lint-files",
+      "why": "file-scoped gate — runs per card, not in the baseline"
+    }
+  ]
+}
