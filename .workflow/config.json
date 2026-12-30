@@ -1,0 +1,105 @@
+{
+  "project": "mobile-react-native-template",
+  "trunk": "main",
+  "mode": "legacy",
+  "flow": "standard",
+  "tracking": "shared",
+  "agents": [
+    "claude",
+    "gemini"
+  ],
+  "language": "vi",
+  "enforce": {
+    "secrets": true,
+    "stack_lock": true,
+    "plan_gate": true,
+    "card_scope": true
+  },
+  "skills": [
+    "onboard",
+    "triage",
+    "plan",
+    "execute",
+    "card",
+    "review",
+    "ask"
+  ],
+  "profile": "full",
+  "version": 1,
+  "gates": [
+    {
+      "name": "test",
+      "cmd": "yarn test --no-watchman",
+      "scope": "full",
+      "safe": true
+    },
+    {
+      "name": "lint",
+      "cmd": "yarn lint",
+      "scope": "full",
+      "safe": true
+    },
+    {
+      "name": "typecheck",
+      "cmd": "yarn tsc --noEmit",
+      "scope": "full",
+      "safe": true
+    },
+    {
+      "name": "test-related",
+      "cmd": "yarn jest --no-watchman --passWithNoTests --findRelatedTests {files}",
+      "scope": "file",
+      "safe": true
+    },
+    {
+      "name": "lint-files",
+      "cmd": "yarn eslint --no-warn-ignored {files}",
+      "scope": "file",
+      "safe": true
+    }
+  ],
+  "forbid": [
+    "\\b(yarn|npm run|npx|bundle exec)\\s+(run\\s+)?fastlane\\b",
+    "\\b(yarn|npm run)\\s+(run\\s+)?rename-app\\b|\\bnode\\s+\\S*rename-app\\.mjs",
+    "\\bgradlew\\s+[^;&|]*(assemble|bundle|publish)Release"
+  ],
+  "protected_paths": [
+    "node_modules/**",
+    "ios/Pods/**",
+    "vendor/bundle/**",
+    "android/app/google-services.json",
+    "ios/GoogleService-Info.plist"
+  ],
+  "routing": {
+    "S": {
+      "agent": "any",
+      "model": "",
+      "effort": "low"
+    },
+    "M": {
+      "agent": "any",
+      "model": "",
+      "effort": "medium"
+    },
+    "L": {
+      "agent": "any",
+      "model": "",
+      "effort": "high"
+    },
+    "XL": {
+      "agent": "any",
+      "model": "",
+      "effort": "high"
+    }
+  },
+  "budget": {
+    "brief_chars": 24000,
+    "card_tokens": {
+      "S": 150000,
+      "M": 400000,
+      "L": 1000000,
+      "XL": 2500000
+    }
+  },
+  "lanes": []
+}

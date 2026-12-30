@@ -1,3 +1,8 @@
 {
-  "helloUser": "Hello, {{name}}"
+  "helloUser": "Hello, {{name}}",
+  "changeLanguage": "Change language: {{language}}",
+  "querySampleTitle": "React Query sample",
+  "requestFailed": "Request failed",
+  "noTitle": "No title",
+  "logout": "Logout"
 }

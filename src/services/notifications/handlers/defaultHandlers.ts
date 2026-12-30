@@ -9,6 +9,7 @@ import { registerDefaultNotificationHandler } from '../handleNotification';
  */
 registerDefaultNotificationHandler((payload, _message, context) => {
   if (__DEV__) {
+    // eslint-disable-next-line no-console -- dev-only hint for unhandled types
     console.log(
       '[notifications] unhandled type — add a handler in customHandlers.ts',
       {

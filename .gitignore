@@ -76,3 +76,7 @@ yarn-error.log
 
 .env
 
+# wf:begin (managed by .workflow)
+.workflow/local/
+.workflow/**/__pycache__/
+# wf:end
